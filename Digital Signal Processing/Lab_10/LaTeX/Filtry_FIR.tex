@@ -1,0 +1,456 @@
+% This LaTeX was auto-generated from MATLAB code.
+% To make changes, update the MATLAB code and export to LaTeX again.
+
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{epstopdf}
+\usepackage[table]{xcolor}
+\usepackage{matlab}
+\usepackage[paperheight=795pt,paperwidth=614pt,top=72pt,bottom=72pt,right=72pt,left=72pt,heightrounded]{geometry}
+\usepackage{titlesec}
+
+\sloppy
+\epstopdfsetup{outdir=./}
+\graphicspath{ {./Filtry_FIR_media/} }
+\titlelabel {}
+
+\begin{document}
+
+
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1cm}
+            
+        \Huge
+        \textbf{Sprawozdanie z laboratorium 11}
+            
+        \vspace{0.5cm}
+        \LARGE
+        Filtracja sygnałów, filtry FIR
+        \vspace{1.5cm}
+            
+        \textbf{Marek Generowicz}
+            
+        \vfill
+            
+        \vspace{0.8cm}
+                        
+            
+    \end{center}
+\end{titlepage}
+
+\section{Wstęp}
+Celem niniejszego laboratorium jest zrozumienie oraz praktyczne zastosowanie filtracji sygnałów cyfrowych, ze szczególnym uwzględnieniem projektowania i analizy filtrów FIR (Finite Impulse Response). Podczas zajęć omówione zostaną podstawowe pojęcia związane z filtracją, metody projektowania filtrów cyfrowych oraz techniki analizy ich charakterystyk.
+
+
+Filtracja sygnałów stanowi kluczowy proces w cyfrowym przetwarzaniu sygnałów, umożliwiając eliminację szumów, wzmacnianie pożądanych składowych częstotliwości czy korekcję wad sygnału. Filtry FIR, jako jedne z najczęściej wykorzystywanych narzędzi, odznaczają się prostą implementacją i liniową charakterystyką fazową, co czyni je szczególnie przydatnymi w wielu zastosowaniach.
+
+
+W ramach realizowanych zadań studenci będą mieli okazję:
+\begin{itemize}
+    \item zaprojektować filtry cyfrowe o zadanych parametrach,
+    \item przeanalizować ich działanie na przykładach praktycznych,
+    \item zinterpretować wyniki uzyskane w procesie filtracji sygnałów,
+    \item porównać efektywność różnych okien stosowanych przy projektowaniu filtrów.
+\end{itemize}
+Laboratorium pozwoli na zdobycie wiedzy teoretycznej oraz umiejętności praktycznych, które są niezbędne w zastosowaniach inżynierskich związanych z cyfrowym przetwarzaniem sygnałów.
+
+\section{Pytania kontrolne}
+\begin{enumerate}
+    \item \textbf{Co to jest filtracja sygnałów i po co ją stosujemy?}\\Filtracja sygnałów to proces modyfikacji sygnału w celu usunięcia niepożądanych składowych, takich jak szum, lub wzmocnienia wybranych częstotliwości. Umożliwia poprawę jakości sygnału, eliminację zakłóceń oraz rekonstrukcję uszkodzonych fragmentów. Stosuje się ją m.in. w przetwarzaniu dźwięku, obrazu, komunikacji bezprzewodowej i diagnostyce medycznej.
+    \item \textbf{Co to jest filtr FIR i czym się charakteryzuje?}\\Filtr FIR (Finite Impulse Response) to cyfrowy filtr nierekursywny, w którym sygnał wyjściowy zależy jedynie od bieżącej i przeszłych próbek sygnału wejściowego. Charakteryzuje się:\begin{itemize}
+        \item Skończoną odpowiedzią impulsową – reakcja filtra na impuls trwa ograniczoną liczbę próbek.
+        \item Liniową charakterystyką fazową – zapewnia brak zniekształceń fazowych w sygnale wyjściowym.
+        \item Stabilnością – brak sprzężenia zwrotnego eliminuje ryzyko niestabilności.
+    \end{itemize}
+    \item \textbf{W jaki sposób projektujemy filtry FIR?}\\Projektowanie filtrów FIR polega na określeniu współczynników filtru w taki sposób, aby spełniał on wymagania dotyczące charakterystyki częstotliwościowej. Proces obejmuje:\begin{itemize}
+        \item Określenie wymagań – np. typ filtru (dolnoprzepustowy, pasmowy), częstotliwość odcięcia.
+        \item Dobór metody projektowania – np. metoda okienkowa, Parks-McClellan.
+        \item Zastosowanie okna – w celu ograniczenia zafalowań w widmie częstotliwości.
+        \item Symulacja i analiza – weryfikacja charakterystyki filtru za pomocą narzędzi takich jak FFT.
+    \end{itemize}
+    \item \textbf{Do czego służą okna?}\\Okna są używane w projektowaniu filtrów FIR, aby ograniczyć efekty uboczne wynikające z obcięcia funkcji odpowiedzi impulsowej. Dzięki ich zastosowaniu można zmniejszyć:\begin{itemize}
+        \item Zafalowania w paśmie przepustowym i zaporowym,
+        \item Listki boczne w widmie częstotliwości.
+        Popularne okna to prostokątne, Hamminga, Hanninga, Blackmana i Tukey'a. Każde z nich ma swoje zalety i wady, które wpływają na dokładność i ostrość charakterystyki filtru.
+    \end{itemize}
+\end{enumerate}
+
+
+\section{Zadanie 1}
+W zadaniu pierwszym należało zaprojektować filtr o wzorze $H(z) = \frac{1}{1-0.5z^{-1}}$ oraz zastosować go do filtracji sygnału wejściowego $x = [1, 2, 3, 4, 5, 4, 3, 4, 5, 6, 7]$. Następnie należało zwizualizować sygnał wejściowy oraz sygnał po filtracji.
+
+
+\begin{matlabcode}
+clear
+
+x = [1, 2, 3, 4, 5, 4, 3, 4, 5, 6, 7];
+a = [1, -0.5];
+b = 1;
+H1 = filter(b, a, x, [], 2);
+t = 0:length(x) - 1;
+plot(t, x(1,:))
+hold on
+plot(t, H1(1,:))
+legend('Input Data','Filtered Data') 
+hold off
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{35.323632714500754em}]{figure_0.png}
+\end{center}
+
+\newpage
+\section{Zadanie 2}
+Zadanie drugie polega na zaprojektować filtr o wzorze $H(z) = \frac{2+3z^{-1}}{1-0.2z^{-1}}$oraz zastosować go do filtracji sygnału wejściowego $x = [1, 2, 3, 4, 5, 4, 3, 4, 5, 6, 7]$. Następnie należało zwizualizować sygnał wejściowy oraz sygnał po filtracji.
+
+\begin{matlabcode}
+x = [1, 2, 3, 4, 5, 4, 3, 4, 5, 6, 7];
+a = [1, 0.2];
+b = [2, 3];
+H2 = filter(b, a, x, [], 2);
+t = 0:length(x) - 1;
+plot(t, x(1,:))
+hold on
+plot(t, H2(1,:))
+legend('Input Data','Filtered Data') 
+hold off
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{35.323632714500754em}]{figure_1.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 3}
+W zadaniu 3 należało na podstawie przykładu 4 zaprojektować filtr dolnoprzepustowy o częstotliwości odcięcia 0.48 i stopniu 34. Następnie należało zastosować go na pliku \textit{chirp} dostępny w MATLABie. Po filtracji należało zwizualizować sygnał wejściowy oraz sygnał po filtracji.
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]) ;
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{35.323632714500754em}]{figure_2.png}
+\end{center}
+\begin{matlabcode}
+bhi = fir1(34,0.48,'low',chebwin(35,30));
+freqz(bhi,1)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{30.323632714500754em}]{figure_3.png}
+\end{center}
+\begin{matlabcode}
+
+outhi = filter(bhi,1,y);
+figure
+subplot(2,1,1)
+plot(t,y)
+title('Original Signal')
+ys = ylim;
+subplot(2,1,2)
+plot(t,outhi)
+title('Lowpass Filtered Signal')
+xlabel('Time (s)')
+ylim(ys)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{30.323632714500754em}]{figure_4.png}
+\end{center}
+
+
+\matlabheading{Zadanie 4}
+W zadaniu 4 należało stworzyć na podstawie przykładu 5 filtr, który ma za zadanie przepuszczać częstotliwości tłumione a tłumić częstotliwości przepuszczone. Następnie zastosować ten filt do pliku \textit{chirp} dostępnego w MATLABie. Po filtracji należało zwizualizować sygnał wejściowy oraz sygnał po filtracji.
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+ord = 46;
+low = 0.4;
+bnd = [0.5 0.99];
+bM = fir1(ord,[low bnd]);
+bW = fir1(ord,[low bnd], 'DC-1');
+response = fvtool(bW, 1, bM, 1)
+\end{matlabcode}
+\begin{matlaboutput}
+response = 
+  Figure (filtervisualizationtool) with properties:
+
+      Number: []
+        Name: 'Figure 1: Magnitude Response (dB)'
+       Color: [0.9400 0.9400 0.9400]
+    Position: [476 360 560 420]
+       Units: 'pixels'
+
+  Use get to show all properties
+
+\end{matlaboutput}
+\begin{matlabcode}
+legend(response, 'bW', 'bM')
+\end{matlabcode}
+\begin{center}
+    \includegraphics[width=\maxwidth{40.323632714500754em}]{figure_5.png}
+\end{center}
+
+\matlabheading{Zadanie 5}
+W zadaniu piątym należało na podstawie przykładu 6 zaprojektować dwa filtry jeden wykorzystujący okno \textit{Tukey}, a drugi wykorzystujący okno \textit{Hamminga} a następnie przepuścić przez oba filtry plik \textit{chirp}. Po filtracji należało zwizualizować oba sygnał po filtracji.
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+hM = fir1(ord,[low bnd],'DC-1',hanning(ord+1));
+tW = fir1(ord,[low bnd],'DC-1',tukeywin(ord+1));
+hfvt = fvtool(hM,1,tW,1);
+legend(hfvt,'Hamming','Tukey')
+\end{matlabcode}
+\begin{center}
+    \includegraphics[width=\maxwidth{40.323632714500754em}]{figure_6.png}
+\end{center}
+
+\newpage
+\section{Zadanie 6}
+W zadaniu 6 należało zgrać wszystkie pliki dźwiękowe z folderu \textit{pliki\_wav}, przepuścić tylko składowe częstotliwości 500-1000 a następnie przprowadźić rozpoznawanie zgodnie z zasadami poznanymi na poprzednich laboratoriach. Na koniec należało zaobserwować wyniki danych rozpoznawań.
+\begin{matlabcode}
+data_table = {
+audioread('pliki_wav/wiatrak_20.wav'),
+audioread('pliki_wav/wiatrak_21.wav'),
+audioread('pliki_wav/wiatrak_23.wav'),
+audioread('pliki_wav/wiatrak_24.wav'),
+audioread('pliki_wav/przekladnia20.wav'),
+audioread('pliki_wav/przekladnia21.wav'),
+audioread('pliki_wav/przekladnia23.wav'),
+audioread('pliki_wav/przekladnia24.wav')
+};
+data_names = {'wiatrak20', 'wiatrak21', 'wiatrak23', 'wiatrak24',
+'przekladnia20', 'przekladnia21', 'przekladnia23', 'przekladnia24'};
+for i = 1:length(data_table)
+%data = importdata('wiatrak_20.wav').data
+data = data_table{i};
+x2 = data;
+% normalizacja do przedzialu [-1, 1] jesli sygnaly sa mierzone w
+%roznych odleglosciach
+max_data=max(abs(data));
+data=data/max_data;
+xfft=abs(fft(x2));
+xfft=xfft/44100;
+xfft(1:499) = 0;
+xfft(1001:44100)=0;
+%zapisywanie do pliku FFT_filtracja_<nazwa_sygnalu>.txt
+file_name = strcat('FFT_filtracja_',data_names{i},'.txt');
+fid = fopen(file_name,'w+t','n');
+fprintf(fid,'%f\n',xfft(1:22050));
+fclose(fid);
+end
+load FFT_filtracja_wiatrak20.txt
+load FFT_filtracja_wiatrak21.txt
+load FFT_filtracja_przekladnia20.txt
+load FFT_filtracja_przekladnia21.txt
+load FFT_filtracja_wiatrak23.txt
+load FFT_filtracja_wiatrak24.txt
+load FFT_filtracja_przekladnia23.txt
+load FFT_filtracja_przekladnia24.txt
+D1=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_wiatrak20));
+D2=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_wiatrak21));
+D3=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_przekladnia20));
+D4=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_przekladnia21));
+D5=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_wiatrak20));
+D6=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_wiatrak21));
+D7=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_przekladnia20));
+D8=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_przekladnia21));
+D9=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_wiatrak20));
+D10=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_wiatrak21));
+D11=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_przekladnia20));
+D12=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_przekladnia21));
+D13=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_wiatrak20));
+D14=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_wiatrak21));
+D15=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_przekladnia20));
+D16=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_przekladnia21));
+w20 = 'wiatrak20'; w21 = 'wiatrak21'; w23 = 'wiatrak23'; w24 = 'wiatrak24';
+p20 = 'przekladnia20'; p21 = 'przekladnia21'; p23 = 'przekladnia23';
+p24 ='przekladnia24';
+D = [D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16];
+D_names = {strcat(w23,'-',w20), strcat(w23,'-',w21), ...
+    strcat(w23,'-',p20), strcat(w23,'-',p21), ...
+    strcat(w24,'-',w20), strcat(w24,'-',w21), ...
+    strcat(w24,'-',p20), strcat(w24,'-',p21), ...
+    strcat(p23,'-',w20), strcat(p23,'-',w21), ...
+    strcat(p23,'-',p20), strcat(p23,'-',p21), ...
+    strcat(p24,'-',w20), strcat(p24,'-',w21), ...
+    strcat(p24,'-',p20), strcat(p24,'-',p21)};
+for i = 1:length(D_names)
+disp(strcat('Zestawienie: ',D_names{i}, ' wynik:', string(D(i))));
+end
+\end{matlabcode}
+\begin{matlaboutput}
+Zestawienie:wiatrak23-wiatrak20 wynik:0.53079
+Zestawienie:wiatrak23-wiatrak21 wynik:0.50212
+Zestawienie:wiatrak23-przekladnia20 wynik:0.53583
+Zestawienie:wiatrak23-przekladnia21 wynik:0.52745
+Zestawienie:wiatrak24-wiatrak20 wynik:0.50566
+Zestawienie:wiatrak24-wiatrak21 wynik:0.50958
+Zestawienie:wiatrak24-przekladnia20 wynik:0.56045
+Zestawienie:wiatrak24-przekladnia21 wynik:0.53104
+Zestawienie:przekladnia23-wiatrak20 wynik:0.52672
+Zestawienie:przekladnia23-wiatrak21 wynik:0.49115
+Zestawienie:przekladnia23-przekladnia20 wynik:0.55686
+Zestawienie:przekladnia23-przekladnia21 wynik:0.53397
+Zestawienie:przekladnia24-wiatrak20 wynik:0.53651
+Zestawienie:przekladnia24-wiatrak21 wynik:0.51405
+Zestawienie:przekladnia24-przekladnia20 wynik:0.54363
+Zestawienie:przekladnia24-przekladnia21 wynik:0.52804
+\end{matlaboutput}
+\begin{matlabcode}
+[min_val, min_index] = min(D);
+disp(strcat('Najmniejszy wynik wynosi: ',string(min_val)," dla zestawienia: ", 
+D_names{min_index}));
+\end{matlabcode}
+\begin{matlaboutput}
+Najmniejszy wynik wynosi:0.49115 dla zestawienia: przekladnia23-wiatrak21
+\end{matlaboutput}
+\begin{matlabcode}
+[max_val, max_index] = max(D);
+disp(strcat('Najwiekszy wynik wynosi: ',string(max_val)," dla zestawienia: ",
+D_names{max_index}));
+\end{matlabcode}
+\begin{matlaboutput}
+Najwiekszy wynik wynosi:0.56045 dla zestawienia: wiatrak24-przekladnia20
+\end{matlaboutput}
+
+
+\section{Zadanie 7}
+W zadaniu 7 należało zgrać wszystkie pliki dźwiękowe z folderu \textit{pliki\_wav}, przepuścić tylko składowe częstotliwości 100-1500 a następnie przprowadźić rozpoznawanie zgodnie z zasadami poznanymi na poprzednich laboratoriach. Na koniec należało zaobserwować wyniki danych rozpoznawań.
+\begin{matlabcode}
+data_table = {
+audioread('pliki_wav/wiatrak_20.wav'),
+audioread('pliki_wav/wiatrak_21.wav'),
+audioread('pliki_wav/wiatrak_23.wav'),
+audioread('pliki_wav/wiatrak_24.wav'),
+audioread('pliki_wav/przekladnia20.wav'),
+audioread('pliki_wav/przekladnia21.wav'),
+audioread('pliki_wav/przekladnia23.wav'),
+audioread('pliki_wav/przekladnia24.wav')
+};
+data_names = {'wiatrak20', 'wiatrak21', 'wiatrak23', 'wiatrak24',
+'przekladnia20', 'przekladnia21', 'przekladnia23', 'przekladnia24'};
+for i = 1:length(data_table)
+    %data = importdata('wiatrak_20.wav').data
+    data = data_table{i};
+    x2 = data;
+    % normalizacja do przedzialu [-1, 1] jesli sygnaly sa mierzone w
+    %roznych odleglosciach
+    max_data=max(abs(data));
+    data=data/max_data;
+    xfft=abs(fft(x2));
+    xfft=xfft/44100;
+    xfft(1:99) = 0;
+    xfft(1501:44100)=0;
+    %zapisywanie do pliku FFT_filtracja_<nazwa_sygnalu>.txt
+    file_name = strcat('FFT_filtracja_',data_names{i},'.txt');
+    fid = fopen(file_name,'w+t','n');
+    fprintf(fid,'%f\n',xfft(1:22050));
+    fclose(fid);
+end
+load FFT_filtracja_wiatrak20.txt
+load FFT_filtracja_wiatrak21.txt
+load FFT_filtracja_przekladnia20.txt
+load FFT_filtracja_przekladnia21.txt
+load FFT_filtracja_wiatrak23.txt
+load FFT_filtracja_wiatrak24.txt
+load FFT_filtracja_przekladnia23.txt
+load FFT_filtracja_przekladnia24.txt
+D1=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_wiatrak20));
+D2=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_wiatrak21));
+D3=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_przekladnia20));
+D4=sum(abs(FFT_filtracja_wiatrak23-FFT_filtracja_przekladnia21));
+D5=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_wiatrak20));
+D6=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_wiatrak21));
+D7=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_przekladnia20));
+D8=sum(abs(FFT_filtracja_wiatrak24-FFT_filtracja_przekladnia21));
+D9=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_wiatrak20));
+D10=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_wiatrak21));
+D11=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_przekladnia20));
+D12=sum(abs(FFT_filtracja_przekladnia23-FFT_filtracja_przekladnia21));
+D13=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_wiatrak20));
+D14=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_wiatrak21));
+D15=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_przekladnia20));
+D16=sum(abs(FFT_filtracja_przekladnia24-FFT_filtracja_przekladnia21));
+w20 = 'wiatrak20'; w21 = 'wiatrak21'; w23 = 'wiatrak23'; w24 = 'wiatrak24';
+p20 = 'przekladnia20'; p21 = 'przekladnia21'; p23 = 'przekladnia23';
+p24 ='przekladnia24';
+D = [D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16];
+D_names = {strcat(w23,'-',w20), strcat(w23,'-',w21), ...
+    strcat(w23,'-',p20),strcat(w23,'-',p21), ...
+    strcat(w24,'-',w20), strcat(w24,'-',w21), ...
+    strcat(w24,'-',p20), strcat(w24,'-',p21), ...
+    strcat(p23,'-',w20), strcat(p23,'-',w21), ...
+    strcat(p23,'-',p20), strcat(p23,'-',p21), ...
+    strcat(p24,'-',w20), strcat(p24,'-',w21), ...
+    strcat(p24,'-',p20), strcat(p24,'-',p21)};
+for i = 1:length(D_names)
+    disp(strcat('Zestawienie: ',D_names{i}, ' wynik:', string(D(i))));
+end
+\end{matlabcode}
+\begin{matlaboutput}
+Zestawienie:wiatrak23-wiatrak20 wynik:1.5332
+Zestawienie:wiatrak23-wiatrak21 wynik:1.4375
+Zestawienie:wiatrak23-przekladnia20 wynik:1.5034
+Zestawienie:wiatrak23-przekladnia21 wynik:1.4799
+Zestawienie:wiatrak24-wiatrak20 wynik:1.4913
+Zestawienie:wiatrak24-wiatrak21 wynik:1.4398
+Zestawienie:wiatrak24-przekladnia20 wynik:1.5134
+Zestawienie:wiatrak24-przekladnia21 wynik:1.4632
+Zestawienie:przekladnia23-wiatrak20 wynik:1.5187
+Zestawienie:przekladnia23-wiatrak21 wynik:1.4299
+Zestawienie:przekladnia23-przekladnia20 wynik:1.5256
+Zestawienie:przekladnia23-przekladnia21 wynik:1.4823
+Zestawienie:przekladnia24-wiatrak20 wynik:1.5269
+Zestawienie:przekladnia24-wiatrak21 wynik:1.4354
+Zestawienie:przekladnia24-przekladnia20 wynik:1.5117
+Zestawienie:przekladnia24-przekladnia21 wynik:1.4585
+\end{matlaboutput}
+\begin{matlabcode}
+[min_val, min_index] = min(D);
+disp(strcat('Najmniejszy wynik wynosi: ',string(min_val)," dla zestawienia: ", 
+D_names{min_index}));
+\end{matlabcode}
+\begin{matlaboutput}
+Najmniejszy wynik wynosi:1.4299 dla zestawienia: przekladnia23-wiatrak21
+\end{matlaboutput}
+\begin{matlabcode}
+[max_val, max_index] = max(D);
+disp(strcat('Najwiekszy wynik wynosi: ',string(max_val)," dla zestawienia: ", 
+D_names{max_index}));
+\end{matlabcode}
+\begin{matlaboutput}
+Najwiekszy wynik wynosi:1.5332 dla zestawienia: wiatrak23-wiatrak20
+\end{matlaboutput}
+
+\section{Podsumowanie}
+Laboratorium dotyczące filtracji sygnałów cyfrowych oraz projektowania filtrów FIR umożliwiło szczegółowe zrozumienie procesów związanych z eliminacją niepożądanych składowych w sygnałach. Uczestnicy mieli okazję zaprojektować różne typy filtrów, przeanalizować ich działanie oraz zaobserwować wpływ parametrów filtru na jakość przetwarzanego sygnału.
+
+\vspace{1em}
+
+Podczas zajęć szczególną uwagę zwrócono na filtry FIR, które dzięki swojej stabilności, skończonej odpowiedzi impulsowej oraz liniowej charakterystyce fazowej są często wykorzystywane w praktycznych zastosowaniach. Wykorzystanie różnych okien, takich jak Hamminga czy Tukey’a, pozwoliło na zmniejszenie zafalowań w widmie częstotliwości, co znacząco poprawia skuteczność filtracji.
+\vspace{1em}
+
+Zrealizowane zadania obejmowały:
+\begin{itemize}
+    \item Projektowanie filtrów o zadanych transmitancjach i ich zastosowanie na sygnałach testowych.
+    \item Implementację filtrów pasmowych i dolnoprzepustowych z wykorzystaniem narzędzi MATLAB.
+    \item Porównanie skuteczności różnych technik okienkowania.
+    \item Rozpoznawanie sygnałów przy użyciu filtracji i klasyfikatora KNN, co pozwoliło na zastosowanie wiedzy w rozwiązywaniu problemów praktycznych.
+\end{itemize}
+\vspace{1em}
+Dzięki realizacji tych zadań uczestnicy poznali nie tylko teoretyczne podstawy filtracji, ale również nabyli umiejętności praktyczne w projektowaniu i analizie filtrów cyfrowych. Wyniki uzyskane w poszczególnych ćwiczeniach potwierdziły skuteczność zastosowanych metod oraz ich potencjalne zastosowania w różnych dziedzinach inżynierii
+
+
+
+\end{document}

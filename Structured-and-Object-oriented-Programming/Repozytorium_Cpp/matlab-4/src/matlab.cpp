@@ -1,0 +1,95 @@
+#include "matlab.hpp"
+
+// Wersje standardowych bibliotek znanych z języka C, ale zaimplementowanych
+// dla C++, mają przedrostek "c". Dołączając je, nie podajemy rozszerzenia ".h".
+// Przykładowo: stdlib.h -> cstdlib
+
+// <stdio.h> w języku C).
+
+// Biblioteka <iostream> służy do obsługi strumieni wejścia/wyjścia (odpowiednik
+
+
+double MatVect::norm() const {
+//    double sum_kw = 0;
+//    for (std::size_t i = 0; i < v_.size(); ++i) {
+//        sum_kw += get_elem(i)*get_elem(i);
+//    }
+    return sqrt(
+            std::accumulate(std::begin(v_), std::end(v_), 0.0,
+                            [](auto acc, auto elem)
+                            {return acc + elem * elem;}));
+}
+
+int MatVect::sum_vec() const {
+    int sum = std::accumulate(v_.begin(), v_.end(), 0);
+    return sum;
+}
+
+MatVect add_vectors(const MatVect& v1,const MatVect& v2) {
+    MatVect v_sum(v1.size());
+//    for (std::size_t i = 0; i < v1.size(); i++) {
+//        v_sum.set_elem(i, v1.get_elem(i)+v2.get_elem(i));
+//    }
+    std::transform(v1.cbegin(), v1.cend(), v2.cbegin(), v_sum.begin(), [](auto x, auto y) {return x+y;});
+    return v_sum;
+}
+
+void print_vector(int* v, std::size_t n) {
+    std::cout << "[ " << v[0];
+    for (std::size_t i = 1; i < n; i++) {
+        std::cout << ", "  << v[i];
+    }
+    std::cout << " ]" << std::endl;
+}
+
+std::string to_string(const MatVect& v) {
+    std::ostringstream tekst;
+
+    tekst << "[ ";
+    bool first = true;
+    for (auto& elem : v) {
+        if (!first) {
+            tekst << ", ";
+        }
+        tekst << elem;
+        first = false;
+    }
+    tekst << " ]";
+
+    return tekst.str();
+}
+
+
+Matrix::Matrix(const std::vector<std::vector<int>>& m) {
+    std::copy(m.begin(), m.end(), std::back_inserter(matrix_));
+}
+
+int Matrix::sum() const {
+    int sum = std::accumulate(matrix_.begin(), matrix_.end(), 0, [&](auto acc, auto elem){ return acc + elem.sum_vec();});
+    return sum;
+}
+
+std::string to_string(const Matrix& m) {
+    std::ostringstream tekst;
+
+    tekst << "[" ;
+    bool first = true;
+    for (const auto& row : m) {
+        if (!first) {
+            tekst << ",";
+        }
+        tekst <<"\n"<< to_string(row);
+        first = false;
+    }
+    tekst << "\n]";
+
+    return tekst.str();
+}
+
+Matrix add_matrices(const Matrix& mat1, const Matrix& mat2){
+    Matrix mat_sum(mat1.size(), mat1[0].size());
+    for (std::size_t i = 0; i < mat1[0].size(); ++i) {
+        mat_sum[i] = add_vectors(mat1[i], mat2[i]);
+    }
+    return mat_sum;
+}

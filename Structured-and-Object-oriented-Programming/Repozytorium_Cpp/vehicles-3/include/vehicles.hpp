@@ -1,0 +1,110 @@
+#ifndef VEHICLES_HPP_
+#define VEHICLES_HPP_
+
+#include <string>
+#include <utility>
+#include <vector>
+#include <functional>
+#include <cstdint>
+#include <sstream>
+#include <iostream>
+#include <algorithm>
+#include <iomanip>
+
+class Vehicle {
+public:
+    Vehicle(std::string id, std::string brand) : id_(std::move(id)), brand_(std::move(brand)), vin_(next_vin_++) {}
+
+    Vehicle(const Vehicle&) = default;
+
+    static void reset_vin_counter() { next_vin_ = 1; }
+
+    std::int64_t get_vin() const { return vin_; }
+
+    std::string get_id() const { return id_; }
+
+    std::string get_brand() const { return brand_; }
+
+    virtual double get_max_speed() const = 0;
+
+    virtual ~Vehicle() = default;
+
+private:
+    std::string id_;
+    std::string brand_;
+    inline static std::int64_t next_vin_ = 1;
+    std::int64_t vin_;
+};
+
+std::string to_string(const Vehicle& vehicle);
+
+std::string to_string(std::vector<Vehicle*>::const_iterator vehicles_begin,
+                      std::vector<Vehicle*>::const_iterator vehicles_end);
+
+class Car : public Vehicle {
+public:
+    Car(std::string id, std::string brand, double engine_hp) : Vehicle(std::move(id), std::move(brand)), engine_hp_(engine_hp) {};
+    Car(const Car&) = default;
+
+    double get_max_speed() const override { return engine_hp_; }
+
+private:
+    double engine_hp_;
+};
+
+class Bicycle : public Vehicle {
+public:
+    Bicycle(std::string id, std::string brand, int n_gears) : Vehicle(std::move(id), std::move(brand)), n_gears_(n_gears) {};
+    Bicycle(const Bicycle&) = default;
+
+    double get_max_speed() const override { return n_gears_ * 3; }
+
+private:
+    int n_gears_;
+};
+
+double compute_min_travel_duration(double distance, const Vehicle& vehicle);
+
+std::string compute_min_travel_duration_as_string(double distance, const Vehicle& vehicle);
+
+std::vector<Vehicle*> filter_vehicles(
+        std::vector<Vehicle*>::const_iterator vehicles_begin,
+        std::vector<Vehicle*>::const_iterator vehicles_end,
+        std::function<bool(const Vehicle&)> predicate);
+
+enum class Gender{
+    Male, Female
+};
+
+
+class Driver{
+    std::string name_;
+    std::unique_ptr<Vehicle> vehicle_ptr_;
+    Gender gender_;
+public:
+
+    Driver(std::string name, std::unique_ptr<Vehicle> veh, Gender gen) : name_(std::move(name)), vehicle_ptr_(std::move(veh)), gender_(gen) {};
+
+
+    Driver(std::string name, Gender gen) : Driver(name , nullptr, gen) {};
+
+    Driver(Driver& other) = delete;
+    Driver(Driver&& other) : name_(other.name_), vehicle_ptr_(std::move(other.vehicle_ptr_)), gender_(other.gender_) {};
+
+    Driver& operator = (Driver& other) = delete;
+    Driver& operator = (Driver&& other);
+
+    void assign_vehicle(std::unique_ptr<Vehicle> veh_ptr) { vehicle_ptr_ = std::move(veh_ptr);};
+
+    std::string get_name() const {return name_;};
+
+    const Vehicle* get_veh() const {return vehicle_ptr_.get();};
+
+    Gender get_gender() const {return gender_;};
+};
+
+std::string to_string(const Driver& driver);
+
+void assign_vehicle_to_driver(std::vector<std::unique_ptr<Vehicle>>& vehicles, Driver& owner);
+
+#endif /* VEHICLES_HPP_ */

@@ -1,0 +1,665 @@
+% This LaTeX was auto-generated from MATLAB code.
+% To make changes, update the MATLAB code and export to LaTeX again.
+
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{epstopdf}
+\usepackage[table]{xcolor}
+\usepackage{matlab}
+\usepackage[paperheight=795pt,paperwidth=614pt,top=72pt,bottom=72pt,right=72pt,left=72pt,heightrounded]{geometry}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+
+\sloppy
+\epstopdfsetup{outdir=./}
+\graphicspath{ {./Transformacja_falkowa_media/} }
+\titlelabel{}
+
+\begin{document}
+
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1cm}
+            
+        \Huge
+        \textbf{Sprawozdanie z laboratorium 13}
+       
+        \vspace{0.5cm}
+        \LARGE
+        Transformacja falkowa - właściwości i zastosowania
+        \vspace{1.5cm}
+            
+        \textbf{Marek Generowicz}
+            
+        \vfill
+            
+        \vspace{0.8cm}
+                        
+            
+    \end{center}
+\end{titlepage}
+ 
+\section{Wstęp}
+Laboratorium 13 skupia się na analizie sygnałów cyfrowych z wykorzystaniem transformacji falkowej, która pozwala na jednoczesną lokalizację sygnałów w dziedzinie czasu i częstotliwości. Transformacja ta, w przeciwieństwie do transformacji Fouriera, umożliwia efektywną analizę sygnałów niestacjonarnych, takich jak dźwięki, obrazy czy sygnały biomedyczne.
+
+Podczas zajęć omówione zostaną podstawowe właściwości transformacji falkowej oraz jej zastosowania w przetwarzaniu danych. Uczestnicy zapoznają się z różnymi rodzajami falek, takimi jak Haar, Daubechies, czy Coiflet, oraz nauczą się stosować je do analizy i kompresji sygnałów.
+
+Zadania mają na celu praktyczne zrozumienie działania algorytmów transformacji falkowej, implementację ich w środowisku Matlab oraz interpretację wyników. Szczególną uwagę poświęcono dekompozycji sygnału, ekstrakcji cech oraz rekonstrukcji sygnałów po transformacji.
+
+\section{Pytania Kontrolne}
+\begin{enumerate}
+    \item \textbf{W jaki sposób zastosować falki do ekstrakcji cech?}\\Ekstrakcja cech za pomocą falek polega na dekompozycji sygnału na składowe o różnych częstotliwościach za pomocą dyskretnej transformacji falkowej (DWT). Współczynniki falkowe uzyskane na różnych poziomach dekompozycji (aproksymacje i detale) dostarczają informacji o lokalnych zmianach sygnału w czasie i częstotliwości. Na przykład, w analizie sygnałów biomedycznych, takich jak EKG, współczynniki te mogą wskazywać charakterystyczne punkty sygnału (np. załamania QRS). Ekstrakcja polega na wyborze odpowiednich współczynników (np. energii detali w wybranych pasmach), które reprezentują istotne cechy analizowanego sygnału.
+    \item \textbf{Jakie parametry falek możemy zmieniać w toolboxie?}\\W toolboxie do analizy falek możemy modyfikować różne parametry, takie jak:
+    \begin{itemize}
+        \item \textbf{Rodzaj falki: }Wybór typu funkcji bazowej (np. Haar, Daubechies, Coiflet, Symlet) pozwala na dostosowanie transformacji do charakterystyki sygnału.
+        \item \textbf{Liczba poziomów dekompozycji: }Określa, jak głęboko sygnał jest dzielony na aproksymacje i detale; im więcej poziomów, tym bardziej szczegółowa analiza.
+        \item \textbf{Tryb krawędziowy: }Decyduje, jak traktowane są granice sygnału (np. odbicie, rozszerzenie).
+        \item \textbf{Metoda rekonstrukcji: }Możemy analizować pełną lub częściową rekonstrukcję sygnału na podstawie wybranych współczynników.
+    \end{itemize}
+    \item \textbf{Czym różnią się współczynniki a1, d1, d2, d3, d4, d5?}
+    \begin{itemize}
+        \item \textbf{a1: }Aproksymacja na pierwszym poziomie, reprezentująca sygnał przefiltrowany za pomocą filtru dolnoprzepustowego; zawiera informacje o niskich częstotliwościach i ogólnym kształcie sygnału.
+        \item \textbf{d1: }Detal na pierwszym poziomie, reprezentuje informacje o najwyższych częstotliwościach.
+        \item \textbf{d2, d3, ...: }Detale na kolejnych poziomach, reprezentujące pasma częstotliwości o coraz niższych wartościach w miarę zwiększania poziomu. Każdy kolejny detal zawiera coraz bardziej szczegółowe informacje o sygnale w określonym paśmie częstotliwości.
+    \end{itemize}
+    \newpage
+    \item \textbf{Czym różni się transformacja falkowa od filtrów?}
+    \begin{table}[h]
+        \begin{centering}
+        \begin{tabular}{|m{235pt}|m{235pt}|} %235
+            \hline
+            \textbf{Transformacja falkowa} & \textbf{Filtry} \\
+            \hline
+            Zapewnia jednoczesną lokalizację sygnału w dziedzinie czasu i częstotliwości. & Operują tylko w jednej domenie (czas lub częstotliwość).\\ \hline
+            Rozdziela sygnał hierarchicznie na aproksymacje i detale. & Zazwyczaj nie oferują wielopoziomowej dekompozycji sygnału.\\ \hline
+            Umożliwia analizę sygnałów niestacjonarnych. & Są mniej elastyczne w analizie zmiennych w czasie sygnałów.\\ \hline
+            
+        \end{tabular}
+        \end{centering}
+    \end{table}
+    \item \textbf{Jakie są zastosowania transformacji falkowej?}\\Transformacja falkowa znajduje szerokie zastosowanie w różnych dziedzinach:
+    \begin{itemize}
+        \item \textbf{Kompresja danych:} W formacie JPEG2000 zmniejsza rozmiar obrazów, zachowując ich jakość.
+        \item \textbf{Analiza sygnałów biomedycznych:} Umożliwia wykrywanie anomalii w sygnałach EKG, EEG, czy analizę rytmu serca.
+        \item \textbf{Diagnostyka maszyn i urządzeń:} Służy do wykrywania uszkodzeń w maszynach na podstawie analizy sygnałów wibracyjnych.
+        \item \textbf{Usuwanie szumów:} Eliminacja zakłóceń poprzez odrzucenie współczynników odpowiadających za wysokie częstotliwości (np. d1, d2).
+        \item \textbf{Sejsmologia i radar:} Analiza sygnałów niestacjonarnych, takich jak wykrywanie fal sejsmicznych czy sygnałów radarowych.
+        \item \textbf{Kompresja danych biometrycznych:} Wykorzystywana przy kompresji odcisków palców w bazach danych (FBI).
+        \item \textbf{Obróbka obrazów i dźwięków:} Używana do analizy tekstur obrazów, analizy muzyki czy mowy.
+    \end{itemize}
+\end{enumerate}
+
+\newpage
+\section{Zadania 1-4}
+
+W zadaniach 1 - 4 należało wyznaczyć współczynniki detekcji i aproksymacji dla sygnałów dźwiękowych "jablko.aac" i "Pilka.aac" za pomocą transformacji falkowej. Sygnały zostały poddane dekompozycji na 10 poziomach z wykorzystaniem falek Haara i Daubechiesa (db2). Następnie wyznaczono współczynniki detekcji d10 oraz aproksymacji a10 dla obu sygnałów i falek.
+
+\matlabheading{Zadanie 1}
+
+\begin{matlabcode}
+[jabko, ~] = audioread("dane_lab13/jablko.aac");
+signal_jab = jabko(:,1);
+[cj, lj] = wavedec(signal_jab,10,'haar');
+d10_jab = detcoef(cj,lj,10);
+plot(d10_jab)
+title(strcat('Współczynnik d10 dla sygnału "jablko.aac"'," dla falki 'haar'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_0.jpeg}
+\end{center}
+\newpage
+\begin{matlabcode}
+[pilka, ~] = audioread("dane_lab13/Pilka.aac");
+signal_plk = pilka(:,1);
+[cp,lp] = wavedec(signal_plk, 10, 'haar');
+d10_plk = detcoef(cp,lp,10);
+plot(d10_plk)
+title(strcat('Współczynnik d10 dla sygnału "Pilka.aac"'," dla falki 'haar'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_1.jpeg}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 2}
+
+\begin{matlabcode}
+a10_jab = appcoef(cj,lj,'haar',10);
+plot(a10_jab)
+title(strcat('Współczynnik a10 dla sygnału "jablko.aac"'," dla falki 'haar'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_2.jpeg}
+\end{center}
+\newpage
+\begin{matlabcode}
+a10_plk = appcoef(cp,lp,'haar',10);
+plot(a10_plk)
+title(strcat('Współczynnik a10 dla sygnału "Pilka.aac"'," dla falki 'haar'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_3.jpeg}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 3}
+
+\begin{matlabcode}
+[cj, lj] = wavedec(signal_jab,10,'db2');
+d10_jab = detcoef(cj,lj,10);
+plot(d10_jab)
+title(strcat('Współczynnik d10 dla sygnału "jablko.aac"'," dla falki 'db2'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_4.jpeg}
+\end{center}
+\newpage
+\begin{matlabcode}
+[cp,lp] = wavedec(signal_plk, 10, 'db2');
+d10_plk = detcoef(cp,lp,10);
+plot(d10_plk)
+title(strcat('Współczynnik d10 dla sygnału "Pilka.aac"'," dla falki 'db2'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_5.jpeg}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 4}
+
+\begin{matlabcode}
+a10_jab = appcoef(cj,lj,'db2',10);
+plot(a10_jab)
+title(strcat('Współczynnik a10 dla sygnału "jablko.aac"'," dla falki 'db2'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_6.jpeg}
+\end{center}
+\newpage
+\begin{matlabcode}
+a10_plk = appcoef(cp,lp,'db2',10);
+plot(a10_plk)
+title(strcat('Współczynnik a10 dla sygnału "Pilka.aac"'," dla falki 'db2'"))
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_7.jpeg}
+\end{center}
+\newpage
+\section{Zadania 5-10 oraz 13-14}
+W zadaniach 5-10 oraz 13 i 14 należało obliczyć konkretne współczynniki detekcji lub aproksymacji dla sygnałów dźwiękowych "wiatrak\_20.wav", "wiatrak\_21.wav", "wiatrak\_23.wav", "wiatrak\_24.wav", "przekladnia20.wav", "przekladnia21.wav", "przekladnia23.wav", "przekladnia24.wav" za pomocą transformacji falkowej. Sygnały zostały poddane dekompozycji na różnych poziomach z wykorzystaniem różnych falek (np. db2, coif2, haar, dmey, bior3.5, sym2). 
+
+\matlabheading{Wczytywanie danych i deklaracja zmiennych}
+\begin{matlabcode}
+[w(1,:), ~] = audioread("dane_lab13/wiatrak_20.wav");
+[w(2,:), ~] = audioread("dane_lab13/wiatrak_21.wav");
+[w(3,:), ~] = audioread("dane_lab13/wiatrak_23.wav");
+[w(4,:), ~] = audioread("dane_lab13/wiatrak_24.wav");
+[p(1,:), ~] = audioread("dane_lab13/przekladnia20.wav");
+[p(2,:), ~] = audioread("dane_lab13/przekladnia21.wav");
+[p(3,:), ~] = audioread("dane_lab13/przekladnia23.wav");
+[p(4,:), ~] = audioread("dane_lab13/przekladnia24.wav");
+
+data_names = {'wiatrak20', 'wiatrak21', 'wiatrak23', 'wiatrak24','przekladnia20', 
+'przekladnia21', 'przekladnia23', 'przekladnia24'};
+\end{matlabcode}
+\matlabheading{Zadanie 5}
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),5,'db2');
+    d5_w = detcoef(cw,lw,5);
+    figure
+    plot(d5_w)
+    title(strcat('Współczynnik d5 dla sygnału "', data_names{i}, '"',
+    " dla falki 'db2'"))
+    [cp, lp] = wavedec(p(i,:),5,'db2');
+    d5_p = detcoef(cp,lp,5);
+    figure
+    plot(d5_p)
+    title(strcat('Współczynnik d5 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'db2'"))
+end
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_8.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_9.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_10.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_11.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_12.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_13.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_14.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_15.jpeg}
+\end{center}
+
+
+\matlabheading{Zadanie 6}
+
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),4,'coif2');
+    a4_w = appcoef(cw,lw,'coif2',4);
+    figure
+    plot(a4_w)
+    title(strcat('Współczynnik a4 dla sygnału "', data_names{i}, '"',
+    " dla falki 'coif2'"))
+    [cp, lp] = wavedec(p(i,:),4,'coif2');
+    a4_p = appcoef(cp,lp,'coif2',4);
+    figure
+    plot(a4_p)
+    title(strcat('Współczynnik a4 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'coif2'"))
+end
+\end{matlabcode}
+\newpage
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_16.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_17.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_18.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_19.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_20.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_21.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_22.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_23.jpeg}
+\end{center}
+
+
+\matlabheading{Zadanie 7}
+
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),8,'coif2');
+    a8_w = appcoef(cw,lw,'coif2',8);
+    figure
+    plot(a8_w)
+    title(strcat('Współczynnik a8 dla sygnału "', data_names{i}, '"',
+    " dla falki 'coif2'"))
+    [cp, lp] = wavedec(p(i,:),8,'coif2');
+    a8_p = appcoef(cp,lp,'coif2',8);
+    figure
+    plot(a8_p)
+    title(strcat('Współczynnik a8 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'coif2'"))
+end
+\end{matlabcode}
+\newpage
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_24.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_25.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_26.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_27.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_28.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_29.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_30.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_31.jpeg}
+\end{center}
+
+
+\matlabheading{Zadanie 8}
+
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),10,'haar');
+    d10_w = detcoef(cw,lw,10);
+    figure
+    plot(d10_w)
+    title(strcat('Współczynnik d10 dla sygnału "', data_names{i}, '"',
+    " dla falki 'haar'"))
+    [cp, lp] = wavedec(p(i,:),10,'haar');
+    d10_p = detcoef(cp,lp,10);
+    figure
+    plot(d10_p)
+    title(strcat('Współczynnik d10 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'haar'"))
+end
+\end{matlabcode}
+\newpage
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_32.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_33.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_34.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_35.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_36.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_37.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_38.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_39.jpeg}
+\end{center}
+
+
+\matlabheading{Zadanie 9}
+
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),10,'dmey');
+    d10_w = detcoef(cw,lw,10);
+    figure
+    plot(d10_w)
+    title(strcat('Współczynnik d10 dla sygnału "', data_names{i}, '"',
+    " dla falki 'dmey'"))
+    [cp, lp] = wavedec(p(i,:),10,'dmey');
+    d10_p = detcoef(cp,lp,10);
+    figure
+    plot(d10_p)
+    title(strcat('Współczynnik d10 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'dmey'"))
+end
+\end{matlabcode}
+\newpage
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_40.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_41.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_42.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_43.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_44.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_45.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_46.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_47.jpeg}
+\end{center}
+
+
+\matlabheading{Zadanie 10}
+
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),8,'bior3.5');
+    a8_w = appcoef(cw,lw,'bior3.5',8);
+    figure
+    plot(a8_w)
+    title(strcat('Współczynnik a8 dla sygnału "', data_names{i}, '"',
+    " dla falki 'bior3.5'"))
+    [cp, lp] = wavedec(p(i,:),8,'bior3.5');
+    a8_p = appcoef(cp,lp,'bior3.5',8);
+    figure
+    plot(a8_p)
+    title(strcat('Współczynnik a8 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'bior3.5'"))
+end
+\end{matlabcode}
+\newpage
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_48.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_49.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_50.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_51.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_52.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_53.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_54.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_55.jpeg}
+\end{center}
+
+\matlabheading{Zadanie 13}
+
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),12,'sym2');
+    a12_w = appcoef(cw,lw,'sym2',12);
+    figure
+    plot(a12_w)
+    title(strcat('Współczynnik a12 dla sygnału "', data_names{i}, '"',
+    " dla falki 'sym2'"))
+    [cp, lp] = wavedec(p(i,:),12,'sym2');
+    a12_p = appcoef(cp,lp,'sym2',12);
+    figure
+    plot(a12_p)
+    title(strcat('Współczynnik a12 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'sym2'"))
+end
+\end{matlabcode}
+\newpage
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_58.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_59.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_60.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_61.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_62.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_63.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_64.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_65.jpeg}
+\end{center}
+
+
+\matlabheading{Zadanie 14}
+
+\begin{matlabcode}
+for i = 1:4
+    [cw, lw] = wavedec(w(i,:),12,'sym2');
+    d12_w = detcoef(cw,lw,12);
+    figure
+    plot(d12_w)
+    title(strcat('Współczynnik d12 dla sygnału "', data_names{i}, '"',
+    " dla falki 'sym2'"))
+    [cp, lp] = wavedec(p(i,:),12,'sym2');
+    d12_p = detcoef(cp,lp,12);
+    figure
+    plot(d12_p)
+    title(strcat('Współczynnik d12 dla sygnału "', data_names{i+4}, '"',
+    " dla falki 'sym2'"))
+end
+\end{matlabcode}
+\newpage
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_66.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_67.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_68.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_69.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_70.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_71.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_72.jpeg}
+\end{center}
+\begin{center}
+\includegraphics[width=\maxwidth{40.196688409433015em}]{figure_73.jpeg}
+\end{center}
+
+\section{Zadania 11-12}
+W zadaniach 11 i 12 należało najpier dokonać dekompozycji sygnału wiatrak\_20.wav na 12 poziomów z wykorzystaniem falki coif2, a następnie dokonać rekonstrukcji sygnału z wykorzystaniem falki coif2 oraz haar. Jak widać na wykresach, rekonstrukcja sygnału z wykorzystaniem falki coif2 jest bardziej zbliżona do oryginału, co jest spowodowane tym że tej falki użyto do dekompozycji, natomiast rekonstrukcja z wykorzystaniem falki haar jest bardziej zniekształcona i różni się od oryginału.
+
+\matlabheading{Zadanie 11}
+
+\begin{matlabcode}
+signal = importdata('dane_lab13/wiatrak_20.wav').data;
+subplot(2,1,1)
+plot(signal)
+title('Oryginalny sygnał: wiatrak\_20')
+[c,l] = wavedec(signal, 12, 'coif2');
+reconstruction = waverec(c,l,'coif2');
+subplot(2, 1, 2)
+plot(reconstruction)
+title('Rekonstrukcja sygnału: wiatrak\_20, dek=rek="coif2"')
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_56.jpeg}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 12}
+
+\begin{matlabcode}
+signal = importdata('dane_lab13/wiatrak_20.wav').data;
+subplot(2,1,1)
+plot(signal)
+title('Oryginalny sygnał: wiatrak\_20')
+[c,l] = wavedec(signal, 12, 'coif2');
+reconstruction = waverec(c,l,'haar');
+subplot(2, 1, 2)
+plot(reconstruction)
+title('Rekonstrukcja sygnału: wiatrak\_20, dek=rek="coif2"')
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_57.jpeg}
+\end{center}
+\newpage
+\section{Zadanie 15}
+W zadaniu 15 należało zaimplementować algorytm klasyfikacji sygnałów dźwiękowych za pomocą transformacji falkowej. W tym celu na podstawie 3 sygnałów \textit{A} \textit{B} i \textit{C} trzeba było sklasyfikować kategorie sygnału \textit{D} używając falki \textit{'sym2'}, współczynnika \textit{a3} oraz klasyfikatora Najbliższego sądsiada. W wyniku klasyfikacji sygnał \textit{D} został zaklasyfikowany jako sygnał \textit{C}.
+
+\begin{matlabcode}
+A=[1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2];
+B=[1 2 1 2 1 2 1 2 10 11 10 11 10 12 9 11];
+C=[10 11 10 11 10 12 9 11 1 2 1 2 1 2 1 2];
+D=[8 7 8 9 10 9 8 9 1 2 1 2 1 2 1 2];
+
+[cA, lA] = wavedec(A ,3, 'sym2');
+[cB, lB] = wavedec(B ,3, 'sym2');
+[cC, lC] = wavedec(C ,3, 'sym2');
+[cD, lD] = wavedec(D ,3, 'sym2');
+
+Aa3 = appcoef(cA,lA,'sym2',3);
+Ba3 = appcoef(cB,lB,'sym2',3);
+Ca3 = appcoef(cC,lC,'sym2',3);
+Da3 = appcoef(cD,lD,'sym2',3);
+
+Distance_to_A = sum(abs(abs(Da3)-abs(Aa3)))
+\end{matlabcode}
+\begin{matlaboutput}
+Distance_to_A = 48.6788
+\end{matlaboutput}
+\begin{matlabcode}
+Distance_to_B = sum(abs(abs(Da3)-abs(Ba3)))
+\end{matlabcode}
+\begin{matlaboutput}
+Distance_to_B = 64.5450
+\end{matlaboutput}
+\begin{matlabcode}
+Distance_to_C = sum(abs(abs(Da3)-abs(Ca3)))
+\end{matlabcode}
+\begin{matlaboutput}
+Distance_to_C = 18.2884
+\end{matlaboutput}
+\begin{matlabcode}
+
+Distances = [Distance_to_A, Distance_to_B, Distance_to_C];
+Names = {'A', 'B', 'C'};
+
+[min_val, Name] = min(Distances);
+
+test_result_text = strcat('Najmniejszy odstęp od sygnału wykryto dla sygnału ',
+string(Names{Name}),'a3 i wyniósł on: ',string(min_val), ", wykryto klase ", 
+string(Names{Name}));
+fprintf("%s", test_result_text)
+\end{matlabcode}
+\begin{matlaboutput}
+Najmniejszy odstęp od sygnału wykryto dla sygnałuCa3 i wyniósł on:18.2884, wykryto klase C
+\end{matlaboutput}
+
+
+\newpage
+\section{Podsumowanie}
+Transformacja falkowa to zaawansowana technika analizy sygnałów, umożliwiająca jednoczesną lokalizację w dziedzinie czasu i częstotliwości, szczególnie przydatna w przypadku sygnałów niestacjonarnych, takich jak dźwięki, obrazy czy dane biomedyczne. W przeprowadzonych zadaniach laboratoryjnych analizowano sygnały dźwiękowe, stosując różne typy falek (Haar, Daubechies, Coiflet) i dekompozycję na różnych poziomach, aby wyznaczyć współczynniki detekcji i aproksymacji oraz porównać efektywność różnych metod w analizie i rekonstrukcji sygnałów. Transformacja falkowa znalazła zastosowanie w kompresji danych (np. JPEG2000), analizie sygnałów biomedycznych (EKG, EEG), diagnostyce maszyn, usuwaniu szumów oraz obróbce obrazów i dźwięków. W ramach eksperymentów przeprowadzono klasyfikację sygnałów z użyciem współczynnika aproksymacji a3 oraz klasyfikatora Najbliższego Sąsiada, co wykazało wysoką skuteczność tej metody. Wnioski wskazują, że transformacja falkowa jest wszechstronnym narzędziem analitycznym, którego skuteczność zależy od właściwego doboru falek i parametrów analizy.
+
+\end{document}

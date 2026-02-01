@@ -1,0 +1,760 @@
+\documentclass{article}
+
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{epstopdf}
+\usepackage[table]{xcolor}
+\usepackage{matlab}
+\usepackage{titlesec}
+\usepackage[paperheight=795pt,paperwidth=614pt,top=72pt,bottom=72pt,right=72pt,left=72pt,heightrounded]{geometry}
+\usepackage{polski}
+
+
+\sloppy
+\epstopdfsetup{outdir=./}
+\graphicspath{ {./Lab_10_media/} }
+\titlelabel{}
+
+
+\begin{document}
+
+
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1cm}
+            
+        \Huge
+        \textbf{Sprawozdanie z laboratorium 10}
+            
+        \vspace{0.5cm}
+        \LARGE
+        Parametry sygnałów cyfrowych
+            
+        \vspace{1.5cm}
+            
+        \textbf{Marek Generowicz}
+            
+        \vfill
+            
+        \vspace{0.8cm}
+                        
+            
+    \end{center}
+\end{titlepage}
+
+\section{Wstęp}
+W niniejszym laboratorium analizowane są podstawowe parametry sygnałów cyfrowych, 
+takie jak wartość średnia, RMS, współczynniki szczytu, wariancja, 
+odchylenie standardowe oraz energia i moc sygnału. Celem ćwiczeń jest zdobycie 
+praktycznej wiedzy na temat przetwarzania sygnałów oraz wykorzystanie odpowiednich 
+funkcji i narzędzi w środowisku MATLAB. Badane parametry są istotne zarówno w 
+teorii, jak i w zastosowaniach inżynierskich, takich jak analiza drgań, 
+rozpoznawanie wzorców czy optymalizacja systemów przetwarzania danych.
+
+\vspace{2em}
+
+
+\section{Pytania kontrolne}
+
+\matlabheadingtwo{1)}
+
+\begin{par}
+\begin{flushleft}
+Podstawowe parametry sygnałów obejmują:
+\begin{itemize}
+
+\item \textbf{Wartość średnia:} Średnia arytmetyczna wszystkich próbek sygnału.
+\item \textbf{Wartość RMS (Root Mean Square):} Miara skuteczności sygnału, obliczana jako pierwiastek ze średniej arytmetycznej kwadratów wartości sygnału.
+\item \textbf{Współczynnik szczytu (Peak-to-RMS):} Stosunek wartości maksymalnej do RMS.
+\item \textbf{Współczynnik peak-to-peak:} Różnica między wartością maksymalną a minimalną.
+\item \textbf{Wariancja:} Miara rozproszenia wartości sygnału wokół średniej.
+\item \textbf{Odchylenie standardowe:} Pierwiastek z wariancji.
+\item \textbf{Energia sygnału:} Suma kwadratów wszystkich próbek sygnału.
+\item \textbf{Średnia moc sygnału:} Energia sygnału podzielona przez czas trwania.
+\item \textbf{RSS (Root Sum Square):} Suma kwadratów pierwiastków sygnału.
+\end{itemize}
+Te parametry opisują różne aspekty sygnałów, dzięki którym możemy pracować z sygnałach cyfrowych.
+\end{flushleft}
+\end{par}
+\vspace{1em}
+\matlabheadingthree{2)}
+
+\begin{par}
+\begin{flushleft}
+Parametry sygnałów znajdują zastosowanie w:
+\begin{itemize}
+ 
+\item \textbf{Rozpoznawaniu wzorców:} Klasyfikacja sygnałów na podstawie ich cech (np. rozpoznawanie dźwięków maszyn w inżynierii diagnostycznej).
+\item \textbf{Analizie jakości sygnału:} W elektronice i telekomunikacji, aby określić jakość przesyłanych danych.
+\item \textbf{Przetwarzaniu dźwięku:} Identyfikacja muzyki, analiza mowy czy rozpoznawanie odgłosów środowiska.
+\item \textbf{Diagnostyce maszyn:} Wykrywanie anomalii w pracy urządzeń na podstawie analizy sygnałów wibracyjnych lub akustycznych.
+\item \textbf{Biometrii:} Rozpoznawanie głosu, odcisku palca czy innych cech osobistych bazujących na analizie sygnałów.
+
+\end{itemize}
+\end{flushleft}
+\end{par}
+
+\matlabheadingthree{3)}
+
+\begin{par}
+\begin{flushleft}
+Dodawanie tych parametrów jest matematycznie poprawne jednak suma ta jest dla nas bezużyteczna ze względu na to, że parametry te są ze sobą skorelowane. Jedynie gdzie suma ta mogła by być użyteczna to w uczeniu maszynowym jednak i tak lepiej było by brać pod uwagę każdy z tych parametrów osobno.
+\end{flushleft}
+\end{par}
+\vspace{1em}
+\matlabheadingthree{4)}
+
+\begin{par}
+\begin{flushleft}
+Funkcja \textit{findpeaks()} znajduje maksima lokalne.
+Oferuje ona różne parametry dostosowujące:
+\begin{itemize}
+    \item \textbf{Threshold:} maksima lokalne z różnicą nie mniejszą niż podana wartość
+    \item \textbf{MinPeakHeight:} maksima lokalne nie mniejsze niż podana wartość
+    \item \textbf{NPeaks:} pierwsze n szczytów
+    \item \textbf{MinPeakWidth:} maksima lokalne o szerokości nie mniejszej niż podana wartość
+\end{itemize} 
+\end{flushleft}
+\end{par}
+\newpage
+\section{Zadania 1 - 10}
+W zadaniach 1 - 10 należało za pomocą funkcji wbudowanych w MATLAB obliczyć podstawowe parametry sygnałów \textit{wiatrak\_20} oraz \textit{przekladnia20}.
+\matlabheading{Wczytywanie danych}
+\begin{matlabcode}
+clear;
+X = [0, 1, 3];
+[wiatrak_20, ~] = audioread("pliki_wav/wiatrak_20.wav");
+[przekladnia_20, ~] = audioread("pliki_wav/przekladnia20.wav");
+\end{matlabcode}
+
+\matlabheading{Średnia}
+\begin{matlabcode}
+X_mean = mean(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_mean = 1.3333
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_mean = mean(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_mean = -2.4346e-05
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_mean = mean(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_mean = -4.2175e-04
+\end{matlaboutput}
+
+\matlabheading{Mean signal power}
+
+\begin{matlabcode}
+t=0 : 0.001 : 1-0.001; Cosinus = cos(2*pi*100*t); Cosinus_power = bandpower(Cosinus)
+\end{matlabcode}
+\begin{matlaboutput}
+Cosinus_power = 0.5000
+\end{matlaboutput}
+\begin{matlabcode}
+X_msp = bandpower(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_msp = 3.3333
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_msp = bandpower(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_msp = 0.0344
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_msp = bandpower(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_msp = 0.0200
+\end{matlaboutput}
+
+
+\newpage
+\matlabheading{RMS}
+
+\begin{matlabcode}
+X_rms = rms(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_rms = 1.8257
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_rms = rms(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_rms = 0.1855
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_rms = rms(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_rms = 0.1415
+\end{matlaboutput}
+
+
+\matlabheading{Peak}
+
+\begin{matlabcode}
+X_peak = peak2rms(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_peak = 1.6432
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_peak = peak2rms(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_peak = 4.2778
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_peak = peak2rms(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_peak = 4.7018
+\end{matlaboutput}
+
+\matlabheading{Peak-to-Peak}
+
+\begin{matlabcode}
+X_ptp = peak2peak(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_ptp = 3
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_ptp = peak2peak(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_ptp = 1.5757
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_ptp = peak2peak(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_ptp = 1.2662
+\end{matlaboutput}
+
+
+\newpage
+\matlabheading{Wartość największa}
+
+\begin{matlabcode}
+X_max = max(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_max = 3
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_max = max(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_max = 0.7936
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_max = max(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_max = 0.6654
+\end{matlaboutput}
+
+\matlabheading{Wartość najmniejsza}
+
+\begin{matlabcode}
+X_min = min(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_min = 0
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_min = min(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_min = -0.7821
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_min = min(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_min = -0.6008
+\end{matlaboutput}
+
+
+\matlabheading{Warjancja}
+
+\begin{matlabcode}
+X_var = var(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_var = 2.3333
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_var = var(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_var = 0.0344
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_var = var(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_var = 0.0200
+\end{matlaboutput}
+
+
+\newpage
+\matlabheading{Odchylenie standardowe}
+
+\begin{matlabcode}
+X_std = std(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_std = 1.5275
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_std = std(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_std = 0.1855
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_std = std(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_std = 0.1415
+\end{matlaboutput}
+
+\matlabheading{Energy}
+
+\begin{matlabcode}
+X_eng = sum(abs(X).^2)
+\end{matlabcode}
+\begin{matlaboutput}
+X_eng = 10
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_eng = sum(abs(wiatrak_20).^2)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_eng = 1.5179e+03
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_eng = sum(abs(przekladnia_20).^2)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_eng = 883.1704
+\end{matlaboutput}
+\matlabheading{RSS}
+
+\begin{matlabcode}
+X_rss = rssq(X)
+\end{matlabcode}
+\begin{matlaboutput}
+X_rss = 3.1623
+\end{matlaboutput}
+\begin{matlabcode}
+wiatrak_20_rss = rssq(wiatrak_20)
+\end{matlabcode}
+\begin{matlaboutput}
+wiatrak_20_rss = 38.9602
+\end{matlaboutput}
+\begin{matlabcode}
+przekladnia_20_rss = rssq(przekladnia_20)
+\end{matlabcode}
+\begin{matlaboutput}
+przekladnia_20_rss = 29.7182
+\end{matlaboutput}
+\vspace{3em}
+
+\newpage
+\section{Zadanie 11}
+W tym zadaniu należy zapoznać się z funkcją \textit{seqperiod()} oraz zastosować ją do dwóch macierzy i porównać wyniki.
+\vspace{1em}
+\begin{matlabcode}
+X_1 = [4 0 1 6;
+       2 0 2 7;
+       4 0 1 5;
+       2 0 5 6];
+
+X_2 = [4 0 1 6;
+       2 0 2 7;
+       4 0 1 5;
+       2 0 5 6;
+       1 0 1 7];
+
+Seq_X1 = seqperiod(X_1)
+\end{matlabcode}
+\begin{matlaboutput}
+Seq_X1 = 1x4    
+     2     1     4     3
+
+\end{matlaboutput}
+\begin{matlabcode}
+Seq_X2 = seqperiod(X_2)
+\end{matlabcode}
+\begin{matlaboutput}
+Seq_X2 = 1x4    
+     5     1     4     3
+
+\end{matlaboutput}
+\vspace{1em}
+Funkcja \textit{seqperiod()} pozwala na znalezienie okresu sekwencji w macierzy, dla X\_1 w pierwszej kolumnie wynosi 2 ponieważ po 2 wierszach powtarza się sekwencja, dla X\_2 wynosi 5 ponieważ powtórzenie sekwencji nie następuje po 4 wierszach.
+
+\newpage
+\section{Zadanie 12}
+W zadaniu 12 należało zapoznać się z działaniem funkcji \textit{findpeaks()} bez dodatkowych argumentów oraz zastosować ją do sumy dwóch sygnałów sinusoidalnych. Funkcja \textit{findpeaks()} bez dodatkowych argumentów zwraca wartości maksimów lokalnych.
+
+
+\vspace{1em}
+\begin{matlabcode}
+fs=5000;
+t=0:(1/fs):1;
+X=sin(2*pi*2*t);
+Y=cos(2*pi*8*t);
+s=X+Y;
+peaks12 = findpeaks(s)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks12 = 1x8    
+    1.0314    2.0000    1.0314         0    1.0314    2.0000    1.0314         0
+    
+\end{matlaboutput}
+\begin{matlabcode}
+plot(t, s, 'r', 'LineWidth', 3);
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_0.png}
+\end{center}
+
+
+
+\newpage
+\section{Zadanie 13}
+W zadaniu 13 należało przeprowadzić analizę sygnału analogicznie jak w zadaniu 12.
+\vspace{1em}
+\begin{matlabcode}
+s = [25 8 15 5 6 10 10 3 1 20 7];
+peaks13 = findpeaks(s)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks13 = 1x3    
+    15    10    20
+    
+\end{matlaboutput}
+
+\begin{matlabcode}
+plot(s)
+\end{matlabcode}
+
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_1.png}
+\end{center}
+
+
+\newpage
+\section{Zadanie 14}
+W zadaniu 14 należało, za pomocą funkcji \textit{findpeaks()} z argumentem \textit{'SortStr','descend'}, znaleźć wartości maksimów lokalnych w sygnale s oraz ich lokalizacje w kolejności malejącej. Następnie zaznaczyć wartości maksimów lokalnych na wykresie.
+\vspace{1em}
+\begin{matlabcode}
+s = [25 8 15 5 6 10 10 3 1 20 7];
+[PEAKS_s, lokalizacja]= findpeaks(s, 'SortStr','descend')
+\end{matlabcode}
+\begin{matlaboutput}
+
+PEAKS_s = 1x3    
+    20    15    10
+    
+lokalizacja = 1x3    
+    10     3     6
+    
+\end{matlaboutput}
+
+\begin{matlabcode}
+findpeaks(s, 'SortStr','descend')
+text(lokalizacja +.02, PEAKS_s,num2str((1:numel(PEAKS_s))'))
+\end{matlabcode}
+    
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_2.png}
+\end{center}
+
+
+
+\newpage
+\section{Zadanie 15}
+W zadaniu 15 należało zapoznać się z funkcją \textit{findpeaks()} z argumentem \textit{'Threshold'}. Należało znaleźć wartości maksimów lokalnych w sygnale s, które różnią się od swoich sąsiadów o wartość nie mniejsze niż 0, 5 oraz 10. 
+\vspace{1em}
+\begin{matlabcode}
+x = [1, 2, 3,4,5,6,7,8,9,10,11];
+s = [25 8 15 5 6 10 10 3 1 20 7];
+[peaks_trhld_0, location_trhld_0] = findpeaks(s, 'Threshold', 0)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_trhld_0 = 1x3    
+    15    10    20
+    
+location_trhld_0 = 1x3    
+     3     6    10
+\end{matlaboutput}
+\begin{matlabcode}
+[peaks_trhld_5, location_trhld_5] = findpeaks(s, 'Threshold', 5)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_trhld_5 = 1x2    
+    15    20
+location_trhld_5 = 1x2    
+    3    10
+\end{matlaboutput}
+\begin{matlabcode}
+[peaks_trhld_10, location_trhld_10] = findpeaks(s, 'Threshold', 10)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_trhld_10 = 20
+location_trhld_10 = 10
+\end{matlaboutput}
+
+
+\newpage
+\section{Zadanie 16}
+W zadaniu 16 należało zapoznać się z funkcją \textit{findpeaks()} z argumentem \textit{'MinPeakHeight'}. Argument ten powoduje że funkcja zwraca wartości maksimów lokalnych w sygnale s, które są większe od wartości podanej w argumencie. Należało znaleźć wartości maksimów lokalnych w sygnale s, które są większe od 12, 8 oraz 3.
+\vspace{1em}
+
+\begin{matlabcode}
+x = [1, 2, 3,4,5,6,7,8,9,10,11];
+s = [25 8 15 5 6 10 10 3 1 20 7];
+[peaks_min_12, location_min_12] = findpeaks(s, 'MinPeakHeight', 12)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_min_12 = 1x2    
+    15    20
+
+location_min_12 = 1x2    
+    3    10
+
+\end{matlaboutput}
+\begin{matlabcode}
+[peaks_min_8, location_min_8] = findpeaks(s, 'MinPeakHeight', 8)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_min_8 = 1x3    
+    15    10    20
+    
+location_min_8 = 1x3    
+    3     6    10
+    
+\end{matlaboutput}
+\begin{matlabcode}
+[peaks_minh_3, location_minh_3] = findpeaks(s, 'MinPeakHeight', 3)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_minh_3 = 1x3    
+    15    10    20
+    
+location_minh_3 = 1x3    
+    3     6    10
+    
+\end{matlaboutput}
+
+
+
+
+
+
+\newpage
+\section{Zadanie 17}
+W zadaniu 17 należało zapoznać się z funkcją \textit{findpeaks()} z argumentem \textit{'NPeaks'}. Argument ten powoduje że funkcja zwraca N pierwszych maksimów lokalnych w sygnale s. 
+\vspace{1em}
+\begin{matlabcode}
+x = [1, 2, 3,4,5,6,7,8,9,10,11];
+s = [25 8 15 5 6 10 10 3 1 20 7];
+[peaks_N_1, location_N_1] = findpeaks(s, 'NPeaks', 1)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_N_1 = 15
+location_N_1 = 3
+\end{matlaboutput}
+\begin{matlabcode}
+[peaks_N_2, location_N_2] = findpeaks(s, 'NPeaks', 2)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_N_2 = 1x2    
+    15    10
+
+location_N_2 = 1x2    
+     3     6
+
+\end{matlaboutput}
+
+
+
+\section{Zadanie 18}
+W zadaniu 18 należało zapoznać się z funkcją \textit{findpeaks()} z argumentem \textit{'MinPeakWidth'}. Argument ten powoduje że funkcja zwraca wartości maksimów lokalnych w sygnale s, których wartości są takie same przynajmniej w szerokości podanej jako drugi argument.
+\vspace{1em}
+\begin{matlabcode}
+x = [1, 2, 3,4,5,6,7,8,9,10,11];
+s = [25 8 15 5 6 10 10 3 1 20 7];
+[peaks_minw_1, location_minw_1] = findpeaks(s, 'MinPeakWidth', 1)
+\end{matlabcode}
+\begin{matlaboutput}
+peaks_minw_1 = 10
+location_minw_1 = 6
+\end{matlaboutput}
+
+
+\newpage
+\section{Zadanie 19}
+W zadaniu 19 należało wgrać wszystkie pliki z folderu \textit{pliki\_wav}. Zakładając że plik wiatrak\_20, wiatrak\_21, przekladnia20 oraz przekladnia21 to próbki wzorcowe a pozostałe pliki testowe, należało porównać moduły wartości RMS dla plików testowych z plikami uczącymi. Następnie należało obliczyć różnicę między wartościami RMS dla plików testowych i uczących. Następnie na podstawie wartości bezwzględnej z różnicy określić czy plik testowy jest bardziej podobny do pliku wiatrak czy przekładnia dzięki czemu można było określić czy jest on plikiem dźwiękowym wiatraka czy przekładni.
+\vspace{1em}
+\begin{matlabcode}
+clear;
+[wiatrak_20, ~] = audioread("pliki_wav/wiatrak_20.wav");
+[wiatrak_21, ~] = audioread("pliki_wav/wiatrak_21.wav");
+[wiatrak_23, ~] = audioread("pliki_wav/wiatrak_23.wav");
+[wiatrak_24, ~] = audioread("pliki_wav/wiatrak_24.wav");
+
+[przekladnia_20, ~] = audioread("pliki_wav/przekladnia20.wav");
+[przekladnia_21, ~] = audioread("pliki_wav/przekladnia21.wav");
+[przekladnia_23, ~] = audioread("pliki_wav/przekladnia23.wav");
+[przekladnia_24, ~] = audioread("pliki_wav/przekladnia24.wav");
+
+RMS_wiatrak_20 = rms(wiatrak_20);
+RMS_wiatrak_21 = rms(wiatrak_21);
+RMS_wiatrak_23 = rms(wiatrak_23);
+RMS_wiatrak_24 = rms(wiatrak_24);
+
+RMS_przekladnia_20 = rms(przekladnia_20);
+RMS_przekladnia_21 = rms(przekladnia_21);
+RMS_przekladnia_23 = rms(przekladnia_23);
+RMS_przekladnia_24 = rms(przekladnia_24);
+
+DFF_w_24_w_20 = abs(abs(RMS_wiatrak_24) - abs(RMS_wiatrak_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_24_w_20 = 8.8342e-04
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_w_23_w_20 = abs(abs(RMS_wiatrak_23) - abs(RMS_wiatrak_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_23_w_20 = 0.0068
+\end{matlaboutput}
+\begin{matlabcode}
+
+DFF_w_24_w_21 = abs(abs(RMS_wiatrak_24) - abs(RMS_wiatrak_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_24_w_21 = 0.0023
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_w_23_w_21 = abs(abs(RMS_wiatrak_23) - abs(RMS_wiatrak_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_23_w_21 = 0.0036
+\end{matlaboutput}
+\begin{matlabcode}
+
+DFF_p_24_p_20 = abs(abs(RMS_przekladnia_24) - abs(RMS_przekladnia_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_24_p_20 = 0.0034
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_p_23_p_20 = abs(abs(RMS_przekladnia_23) - abs(RMS_przekladnia_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_23_p_20 = 0.0054
+\end{matlaboutput}
+\begin{matlabcode}
+
+DFF_p_24_p_21 = abs(abs(RMS_przekladnia_24) - abs(RMS_przekladnia_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_24_p_21 = 0.0033
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_p_23_p_21 = abs(abs(RMS_przekladnia_23) - abs(RMS_przekladnia_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_23_p_21 = 0.0053
+\end{matlaboutput}
+\begin{matlabcode}
+
+
+DFF_p_24_w_20 = abs(abs(RMS_przekladnia_24) - abs(RMS_wiatrak_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_24_w_20 = 0.0406
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_p_23_w_20 = abs(abs(RMS_przekladnia_23) - abs(RMS_wiatrak_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_23_w_20 = 0.0386
+\end{matlaboutput}
+\begin{matlabcode}
+
+DFF_p_24_w_21 = abs(abs(RMS_przekladnia_24) - abs(RMS_wiatrak_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_24_w_21 = 0.0374
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_p_23_w_21 = abs(abs(RMS_przekladnia_23) - abs(RMS_wiatrak_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_p_23_w_21 = 0.0354
+\end{matlaboutput}
+\begin{matlabcode}
+
+DFF_w_24_p_20 = abs(abs(RMS_wiatrak_24) - abs(RMS_przekladnia_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_24_p_20 = 0.0431
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_w_23_p_20 = abs(abs(RMS_wiatrak_23) - abs(RMS_przekladnia_20))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_23_p_20 = 0.0372
+\end{matlaboutput}
+\begin{matlabcode}
+
+DFF_w_24_p_21 = abs(abs(RMS_wiatrak_24) - abs(RMS_przekladnia_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_24_p_21 = 0.0430
+\end{matlaboutput}
+\begin{matlabcode}
+DFF_w_23_p_21 = abs(abs(RMS_wiatrak_23) - abs(RMS_przekladnia_21))
+\end{matlabcode}
+\begin{matlaboutput}
+DFF_w_23_p_21 = 0.0370
+\end{matlaboutput}
+
+Na podstawie powyższych wyników można założyć że jeżeli wartość bezwzględna z różnicy między wartościami RMS dla plików testowych i uczących jest mniejsza niż 0,01 to plik testowy jest bardziej podobny do pliku którym był testowany. Na przykład różnica dla pliku wiatrak\_24 i pliku wiatrak\_20 jest najmniejsza, z czego wynika, na podstawie metryki manhattańskiej, że plik wiatrak\_24 jest plikiem dźwiękowym wiatraka. 
+Zadanie to pozwala nam zrozumieć w jaki sposób można uczyć rozpoznawać nowe dane (w tym przypadku dźwięki) przez maszyny bez ingerencji człowieka.
+\vspace{4em}
+
+\section{Podsumowanie}
+Laboratorium 10 umożliwiło pogłębienie wiedzy na temat parametrów sygnałów cyfrowych oraz ich praktycznego wykorzystania. Przeanalizowano różne aspekty sygnałów, takie jak wartość średnia, RMS, wariancja, energia czy współczynniki szczytu. Wykorzystano funkcje środowiska MATLAB do obliczeń parametrów, analizy wzorców oraz rozpoznawania sygnałów.
+
+\begin{itemize}
+    \item Zadania 1–10 pozwoliły zrozumieć podstawowe parametry sygnałów oraz ich zastosowania w analizie drgań i dźwięków maszyn.
+    \item Zadania 11–18 umożliwiły zapoznanie się z funkcjami, takimi jak \textit{findpeaks()} i \textit{seqperiod()}, które pomagają w analizie wzorców i kluczowych cech sygnałów.
+    \item Zadanie 19 pokazało praktyczne zastosowanie algorytmu K-NN z metryką Manhattana w klasyfikacji sygnałów dźwiękowych, co ma zastosowanie w diagnostyce maszyn i uczeniu maszynowym.
+\end{itemize}
+Dzięki zadaniom uczestnicy nabyli umiejętności analizy i przetwarzania danych, które znajdują zastosowanie w inżynierii diagnostycznej, przemyśle i systemach rozpoznawania wzorców.
+\end{document}

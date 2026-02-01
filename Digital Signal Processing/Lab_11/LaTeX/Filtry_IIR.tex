@@ -1,0 +1,829 @@
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{epstopdf}
+\usepackage[table]{xcolor}
+\usepackage{matlab}
+\usepackage[paperheight=795pt,paperwidth=614pt,top=72pt,bottom=72pt,right=72pt,left=72pt,heightrounded]{geometry}
+\usepackage{titlesec}
+\usepackage{polski}
+\usepackage{indentfirst}
+
+\sloppy
+\setlength{\parindent}{1cm}
+\epstopdfsetup{outdir=./}
+\graphicspath{ {./Filtry_IIR_media/} }
+\titlelabel{}
+
+\begin{document}
+
+\begin{titlepage}
+   \begin{center}
+       \vspace*{1cm}
+           
+       \Huge
+       \textbf{Sprawozdanie z laboratorium 12}
+      
+       \vspace{0.5cm}
+       \LARGE
+       Filtracja sygnałów, filtry IIR
+       \vspace{1.5cm}
+           
+       \textbf{Marek Generowicz}
+           
+       \vfill
+           
+       \vspace{0.8cm}
+                       
+           
+   \end{center}
+\end{titlepage}
+
+\section{Wstęp}
+\indent Celem poniższych zadań jest praktyczne zastosowanie wiedzy dotyczącej projektowania i analizy filtrów cyfrowych o nieskończonej odpowiedzi impulsowej (IIR). Zadania zostały zaprojektowane w taki sposób, aby umożliwić zrozumienie właściwości, stabilności oraz zastosowań filtrów IIR w przetwarzaniu sygnałów.
+\begin{itemize}
+   \item Projektowanie filtrów różnych typów, takich jak filtry Butterwortha, eliptyczne czy Maxflat, z wykorzystaniem narzędzi programistycznych.
+   \item Weryfikację stabilności zaprojektowanych filtrów przy użyciu odpowiednich funkcji analitycznych.
+   \item Filtrację sygnałów testowych, takich jak sygnał chirp, oraz analizę ich przebiegów czasowych i charakterystyk częstotliwościowych.
+\end{itemize}
+
+\section{Pytania kontrolne}
+\begin{enumerate}
+   \item\textbf{Informacje na temat w jaki sposób projektujemy filtry IIR.}\\ 
+   \hspace*{2em}Projektowanie filtrów IIR polega na określeniu charakterystyki częstotliwościowej filtru, a następnie na wyznaczeniu współczynników jego transmitancji. Proces ten wymaga zastosowania narzędzi obliczeniowych, takich jak funkcje w oprogramowaniu MATLAB (np. \textit{buttord}, \textit{butter}, \textit{ellipord}, \textit{ellip}, \textit{yulewalk}). W odróżnieniu od filtrów FIR, projektowanie filtrów IIR wymaga uwzględnienia współczynników pętli sprzężenia zwrotnego, co czyni je bardziej skomplikowanymi.
+   \item \textbf{Różnice między filtrami FIR i IIR.}
+   \begin{itemize}
+      \item Filtry FIR mają liniową fazę i są zawsze stabilne, natomiast filtry IIR mogą być niestabilne i mają nieliniową fazę.
+      \item Filtry FIR wymagają większej liczby obliczeń i pamięci, podczas gdy filtry IIR są bardziej efektywne obliczeniowo.
+      \item Projektowanie filtrów FIR jest prostsze, ale filtry IIR oferują większą stromość w paśmie przejściowym przy tej samej liczbie współczynników.
+   \end{itemize}
+   \item \textbf{Kiedy bardziej wskazane jest użycie filtru FIR, a kiedy filtru IIR?}
+   \begin{itemize}
+      \item FIR: Gdy wymagana jest liniowość fazy oraz stabilność, np. w przetwarzaniu sygnałów audio.
+      \item IIR: Gdy kluczowe są efektywność obliczeniowa i stromość charakterystyki częstotliwościowej, np. w systemach czasu rzeczywistego.
+   \end{itemize}
+   \item \textbf{Czy są jakieś różnice w budowie filtrów FIR i IIR?}
+   \begin{itemize}
+      \item Filtry FIR nie posiadają pętli sprzężenia zwrotnego, a ich wyjście zależy wyłącznie od próbek wejściowych.
+      \item Filtry IIR zawierają pętlę sprzężenia zwrotnego, przez co ich wyjście zależy zarówno od próbek wejściowych, jak i wcześniejszych wartości wyjściowych.
+   \end{itemize}
+   \item \textbf{Co to jest filtr cyfrowy?}\\
+   \hspace*{2em}Filtr cyfrowy to układ matematyczny lub algorytm przetwarzający sygnały cyfrowe w celu ich modyfikacji, np. usuwania zakłóceń, wyodrębniania pasma częstotliwości lub analizy sygnału.
+   \item \textbf{Jakie są zalety filtrów cyfrowych w porównaniu z filtrami analogowymi?}
+   \begin{itemize}
+      \item Możliwość dokładnego projektowania i modyfikacji charakterystyk przy użyciu algorytmów.
+      \item Stabilność niezależna od zmiennych środowiskowych, takich jak temperatura.
+      \item Łatwość implementacji w systemach cyfrowych i możliwość pracy z sygnałami o różnych częstotliwościach.
+      \item Wyższa elastyczność w projektowaniu bardziej skomplikowanych charakterystyk filtracji.
+   \end{itemize}
+\end{enumerate}
+
+\section{Zadanie 1}
+W zadaniu pierwszym należało zaprojektować dwa filtry IIR zgodnie z przykładem 4 podanym w konspekcie. Oba filtry miały być typu \textit{maxflat} o rzędzie współczynników licznika $n=4$ i częstotliwości granicznej $W_n=0.3$. Pierwszy z filtrów miał mieć rząd współczynników mianownika $ m=1 $, a drugi $ m='sym'$, czyli będzie miała symetryczną odpowiedź w paśmie przejściowym. Następnie należało zwizualizować charakterystyki częstotliwościowe obu filtrów przy użyciu funkcji \textit{fvtool}.
+\vspace{1em}
+\begin{matlabcode}
+n = 4;
+m = [1, 'sym'];
+Wn = 0.3;
+fvtool(maxflat(n,m(1),Wn))
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig1-1.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+fvtool(maxflat(n,m(2),Wn))
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig1-2.png}
+\end{center}
+
+\newpage
+\section{Zadania 2 - 6}
+W zadaniach od 2 do 6 należało zaprojektować filtry IIR zgodnie z podanymi warunkami i zwizualizować je za pomocą funkcji \textit{zplane}. Następnie należało sprawdzić, czy zaprojektowane filtry są stabilne przy użyciu funkcji \textit{isstable}. Jeżeli funkcja zwracała wartość 1, oznaczało to, że filtr jest stabilny, a na wykresie punkt x znajduje się w obszarze koła, a jeżeli 0, to filtr jest niestabilny, z punkt x znajduje się poza kołem.
+\matlabheading{Zadanie 2}
+
+\begin{matlabcode}
+a = [1 -2];
+b = [1 -0.5];
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_0.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   0
+
+\end{matlaboutput}
+
+
+\matlabheading{Zadanie 3}
+
+\begin{matlabcode}
+a = [-1 -0.1];
+b = [1 -0.1];
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_1.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+
+\newpage
+\matlabheading{Zadanie 4}
+
+\begin{matlabcode}
+a = [-0.9 -0.8];
+b = [0.9 -0.8];
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_2.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+
+\newpage
+\matlabheading{Zadanie 5}
+
+\begin{matlabcode}
+a = [-0.9 -0.8 -1];
+b = [0.9 -0.8 1 1];
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_3.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   0
+
+\end{matlaboutput}
+
+\newpage
+\matlabheading{Zadanie 6}
+
+\begin{matlabcode}
+m = [0 0 1 1 1 0 1 1 0 0];
+f = [0 0.1 0.2 0.3 0.4 0.5 0.7 0.8 0.9 1];
+[b,a] = yulewalk(10,f,m);
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_4.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+
+\newpage
+\section{Zadania 7 - 13}
+W zadaniach od 7 do 13 należało przefiltrować sygnał \textit{chirp} przy użyciu filtrów zaprojektowanych zgodnie z danymi w zadaniu. Następnie należało zwizualizować charakterystyki częstotliwościowe filtrów oraz narysować przebiegi czasowe i częstotliwościowe przefiltrowanego sygnału. Ciekawy wynik dało filtrowanie w zadaniu 9, w którym został użyty filtr niestabilny, co spowodowało zniekształcenie sygnału.
+\vspace{1em}
+\matlabheading{Zadanie 7}
+
+\begin{matlabcode}
+[b,a] = maxflat(4,1,0.3);
+figure
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_5.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+\begin{matlabcode}
+   fvtool(b,a)
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig7.png}
+\end{center}
+\newpage   
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_6.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+outsignal = filter(b,a,y);
+figure
+subplot(2,1,1)
+plot(t, outsignal);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+xfft=abs(fft(outsignal));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+sgtitle("Sygnał po filtracji")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_7.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 8}
+
+\begin{matlabcode}
+m = [0 0 0 0 0 1 1 1 1 1];
+f = [0 0.1 0.2 0.3 0.4 0.5 0.7 0.8 0.9 1];
+[b,a] = yulewalk(10,f,m);
+figure
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_8.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+\newpage
+\begin{matlabcode}
+   fvtool(b,a)
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig8.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]) ;
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_9.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+outsignal = filter(b,a,y);
+figure
+subplot(2,1,1)
+plot(t, outsignal);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+xfft=abs(fft(outsignal));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+sgtitle("Sygnał po filtracji")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_10.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 9}
+
+\begin{matlabcode}
+a = [-0.9 -0.8 -1];
+b = [0.9 -0.8 1 1]; 
+figure
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_11.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   0
+
+\end{matlaboutput}
+\newpage
+\begin{matlabcode}
+   fvtool(b,a)
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig9.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_12.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+outsignal = filter(b,a,y);
+figure
+subplot(2,1,1)
+plot(t, outsignal);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+xfft=abs(fft(outsignal));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+sgtitle("Sygnał po filtracji")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_13.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 10}
+
+\begin{matlabcode}
+[n,Wn] = buttord([2000 3000]/5000,[500 4500]/5000,1,60);
+[b,a] = butter(n,Wn);
+figure
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_14.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+\newpage
+\begin{matlabcode}
+   fvtool(b,a)
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig10.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_15.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+outsignal = filter(b,a,y);
+figure
+subplot(2,1,1)
+plot(t, outsignal);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+xfft=abs(fft(outsignal));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+sgtitle("Sygnał po filtracji")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_16.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 11}
+
+\begin{matlabcode}
+[n,Wn] = buttord([2000 3000]/5000,[1800 3200]/5000,1,60);
+[b,a] = butter(n,Wn);
+figure
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_17.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+\newpage
+\begin{matlabcode}
+   fvtool(b,a)
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig11.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_18.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+outsignal = filter(b,a,y);
+figure
+subplot(2,1,1)
+plot(t, outsignal);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+xfft=abs(fft(outsignal));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+sgtitle("Sygnał po filtracji")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_19.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 12}
+
+\begin{matlabcode}
+[n,Wn] = ellipord([2200 2700]/5000,[2000 2900]/5000,1,60);
+[b,a] = ellip(n,1,60,Wn);
+figure
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_20.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+\newpage
+\begin{matlabcode}
+   fvtool(b,a)
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig12.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_21.png}
+\end{center}
+\newpage
+\begin{matlabcode}   
+outsignal = filter(b,a,y);
+figure
+subplot(2,1,1)
+plot(t, outsignal);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+xfft=abs(fft(outsignal));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+sgtitle("Sygnał po filtracji")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_22.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 13}
+
+\begin{matlabcode}
+[n,Wn] = ellipord([1000 4000]/5000,[900 4100]/5000,1,60);
+[b,a] = ellip(n,1,60,Wn);
+figure
+zplane(b, a)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_23.png}
+\end{center}
+\begin{matlabcode}
+flag = isstable(b,a)
+\end{matlabcode}
+\begin{matlaboutput}
+flag = logical
+   1
+
+\end{matlaboutput}
+\newpage
+\begin{matlabcode}
+   fvtool(b,a)
+\end{matlabcode}
+\begin{center}
+   \includegraphics[width=\maxwidth{56.196688409433015em}]{fig13.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_24.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+outsignal = filter(b,a,y);
+figure
+subplot(2,1,1)
+plot(t, outsignal);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+xfft=abs(fft(outsignal));
+xfft=xfft/13129;
+x1=1:1:6564;
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+sgtitle("Sygnał po filtracji")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_25.png}
+\end{center}
+
+\newpage
+\section{Zadania 14 - 15}
+W zadaniach 14 i 15 należało zapoznać się z funkcja \textit{sosfilt()}, która pozwala na przefiltrowanie sygnału za pomocą filtrów IIR zdefiniowanych w postaci drugorzędowej. Następnie należało przefiltrować sygnał \textit{chirp} za pomocą filtrów Butterwortha typu dolnoprzepustowego i górnoprzepustowego. Na końcu należało zwizualizować charakterystyki częstotliwościowe filtrów oraz narysować przebiegi czasowe i częstotliwościowe przefiltrowanego sygnału.
+\vspace{1em}
+\matlabheading{Zadanie 14}
+
+\begin{matlabcode}
+[zlo,plo,klo] = butter(7,0.48,'low');
+soslo = zp2sos(zlo,plo,klo);
+figure
+freqz(soslo)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_26.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+figure
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_27.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+result = sosfilt(soslo,y);
+figure
+subplot(2,1,1)
+plot(t, result)
+xlabel('Czas [s]')
+ylabel('Amplituda')
+subplot(2, 1, 2)
+xfft=abs(fft(result));
+xfft=xfft/13129;
+x1=1:1:6564;
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]) ;
+xlabel('Częstotliwość [Hz]')
+ylabel('Amplituda')
+sgtitle('Sygnał po filtracji')
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_28.png}
+\end{center}
+
+\newpage
+\matlabheading{Zadanie 15}
+
+\begin{matlabcode}
+[zhi,phi,khi] = butter(7,0.48,'high');
+soshi = zp2sos(zhi,phi,khi);
+figure
+freqz(soshi)
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_29.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+load chirp
+t = (0:length(y)-1)/Fs; % 1.6 sekundy
+xfft=abs(fft(y));
+xfft=xfft/13129;
+x1=1:1:6564;
+figure
+subplot(2,1,2)
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]);
+xlabel("częstotliwoć [Hz]")
+ylabel("Amplituda")
+subplot(2,1,1)
+plot(t,y);
+xlabel("Czas [s]")
+ylabel("Amplituda")
+sgtitle("Sygnał przed filtracją")
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_30.png}
+\end{center}
+\newpage
+\begin{matlabcode}
+result = sosfilt(soshi,y);
+figure
+subplot(2,1,1)
+plot(t, result)
+xlabel('Czas [s]')
+ylabel('Amplituda')
+subplot(2, 1, 2)
+xfft=abs(fft(result));
+xfft=xfft/13129;
+x1=1:1:6564;
+bar(x1(1:6564), xfft(1:6564));
+axis([0,6564, 0,0.01]) ;
+xlabel('Częstotliwość [Hz]')
+ylabel('Amplituda')
+sgtitle('Sygnał po filtracji')
+\end{matlabcode}
+\begin{center}
+\includegraphics[width=\maxwidth{56.196688409433015em}]{figure_31.png}
+\end{center}
+\newpage
+\section{Podsumowanie}
+Podczas laboratorium skupiono się na projektowaniu, analizie oraz zastosowaniu filtrów cyfrowych o nieskończonej odpowiedzi impulsowej (IIR). Wykonane zadania obejmowały zarówno projektowanie różnych typów filtrów, takich jak Butterworth, eliptyczne czy Maxflat, jak i badanie ich stabilności oraz filtrację sygnałów testowych.
+
+\vspace{1em}
+W ramach ćwiczeń zweryfikowano właściwości filtrów IIR, takich jak ich charakterystyka częstotliwościowa, stabilność oraz wpływ na przetwarzane sygnały. Za pomocą funkcji MATLAB, takich jak \textit{fvtool}, \textit{zplane}, czy \textit{filter}, uzyskano wizualizacje przebiegów czasowych i charakterystyk częstotliwościowych, co pozwoliło na dogłębną analizę działania filtrów. Szczególną uwagę poświęcono stabilności filtrów, której brak (np. w zadaniu 9) skutkował znaczącym zniekształceniem sygnału.
+
+\vspace{1em}
+Realizacja ćwiczeń wykazała, że filtry IIR są bardziej efektywne obliczeniowo w porównaniu do filtrów FIR, jednak projektowanie stabilnych filtrów wymaga precyzyjnego doboru współczynników. Ponadto, zastosowanie odpowiednich narzędzi, takich jak \textit{sosfilt} w zadaniach 14 i 15, umożliwiło lepsze zarządzanie filtrami w postaci drugorzędowej, co jest korzystne w praktycznych implementacjach.
+
+\vspace{1em}
+Uzyskane rezultaty potwierdziły kluczowe zalety filtrów IIR, takie jak stromość charakterystyki częstotliwościowej i efektywność w przetwarzaniu sygnałów, ale również uwypukliły ich wady, jak trudności w projektowaniu stabilnych filtrów oraz nieliniowa faza. Wnioski te są istotne dla dalszego zrozumienia i stosowania filtrów cyfrowych w rzeczywistych aplikacjach.
+\end{document}
